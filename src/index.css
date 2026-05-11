@@ -7,6 +7,12 @@
   --font-mono: "JetBrains Mono", monospace;
 }
 
+@media print {
+  body {
+    display: none !important;
+  }
+}
+
 @layer base {
   :root {
     --brand-blue: #2563eb;

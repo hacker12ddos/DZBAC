@@ -1,9 +1,15 @@
 import { useState, useEffect, memo, useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence } from 'motion/react';
+import { Document, Page, pdfjs } from 'react-pdf';
+import 'react-pdf/dist/Page/AnnotationLayer.css';
+import 'react-pdf/dist/Page/TextLayer.css';
+
+// Set up PDF worker
+pdfjs.GlobalWorkerOptions.workerSrc = `https://unpkg.com/pdfjs-dist@${pdfjs.version}/build/pdf.worker.min.mjs`;
 import { 
   Menu, X, Lock, PlayCircle, BookOpen, Globe2, Languages, 
-  Scroll, BookMarked, BrainCircuit, FileText, ChevronLeft,
+  Scroll, BookMarked, BrainCircuit, FileText, ChevronLeft, ChevronRight,
   GraduationCap, Sparkles, Clock, Target, CheckCircle2
 } from 'lucide-react';
 import { contentData } from './contentData';
@@ -12,6 +18,7 @@ const PASSWORDS = ["BAC2026", "BAC2026-LANG-001", "BAC2026-LANG-002", "BAC2026-L
 
 const SUBJECTS = [
   { id: 'home', title: 'الرئيسية', icon: BookOpen, color: 'blue' },
+  { id: 'vault', title: 'الخزنة (PDFs)', icon: Lock, color: 'slate' },
   { id: 'exams', title: 'نماذج وحلول', icon: FileText, color: 'indigo' },
   { id: 'arabic', title: 'اللغة العربية', icon: Scroll, color: 'emerald' },
   { id: 'french', title: 'اللغة الفرنسية', icon: Globe2, color: 'cyan' },
@@ -129,6 +136,81 @@ export default function App() {
   }));
 
   const [isLoading, setIsLoading] = useState(false);
+  const [viewingPdf, setViewingPdf] = useState<string | null>(null);
+  const [numPages, setNumPages] = useState<number | null>(null);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [windowWidth, setWindowWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 800);
+
+  useEffect(() => {
+    if (viewingPdf) {
+      setPageNumber(1);
+      setNumPages(null);
+    }
+  }, [viewingPdf]);
+
+  useEffect(() => {
+    const handleResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  const onDocumentLoadSuccess = ({ numPages }: { numPages: number }) => {
+    setNumPages(numPages);
+    setPageNumber(1);
+  };
+
+  const jumpToPage = (n: number) => {
+    const page = Math.max(1, Math.min(n, numPages || 1));
+    setPageNumber(page);
+  };
+
+  useEffect(() => {
+    const handleKeyNav = (e: KeyboardEvent) => {
+      if (!viewingPdf) return;
+      if (e.key === 'ArrowRight') {
+        setPageNumber(prev => Math.min(prev + 1, numPages || 1));
+      } else if (e.key === 'ArrowLeft') {
+        setPageNumber(prev => Math.max(prev - 1, 1));
+      } else if (e.key === 'Escape') {
+        setViewingPdf(null);
+      }
+    };
+    window.addEventListener('keydown', handleKeyNav);
+    return () => window.removeEventListener('keydown', handleKeyNav);
+  }, [viewingPdf, numPages]);
+
+  const VAULT_PDFS = [
+    { 
+      name: "ملخص الشريعة الإسلامية - الدليل البصري.pdf", 
+      subject: "islamic",
+      title: "الهندسة البنائية للتشريع",
+      desc: "الدليل البصري الشامل لبرنامج العلوم الإسلامية"
+    },
+    { 
+      name: "الأدب العربي - الهندسة العكسية.pdf", 
+      subject: "arabic",
+      title: "الهندسة العكسية في الأدب",
+      desc: "ملخص استراتيجي مبني على إحصائيات البكالوريا"
+    },
+    { 
+      name: "التاريخ والجغرافيا - ملف القيادة.pdf", 
+      subject: "history",
+      title: "ملف القيادة الاستراتيجية",
+      desc: "منهجية الأستاذ بورنان للتحكم الكامل في الذاكرة"
+    },
+    { 
+      name: "التاريخ والجغرافيا - البوصلة.pdf", 
+      subject: "history",
+      title: "البوصلة الاستراتيجية",
+      desc: "تفكيك منهج بكالوريا 2026 عبر الخرائط الذهنية"
+    },
+    { 
+      name: "Français - Le Carnet de Bord.pdf", 
+      subject: "french",
+      title: "Le Carnet de Bord Stratégique",
+      desc: "Cartographie complète du programme de Français"
+    },
+  ];
 
   useEffect(() => {
     // TIER 4: Balanced Debugger Shield
@@ -598,7 +680,7 @@ export default function App() {
                     <Sparkles className="text-blue-600" />
                   </h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {SUBJECTS.filter(s => s.id !== 'home' && s.id !== 'exams').map((item, idx) => (
+                    {SUBJECTS.filter(s => s.id !== 'home' && s.id !== 'exams' && s.id !== 'vault').map((item, idx) => (
                       <div 
                         key={idx} 
                         onClick={() => selectSubject(item.id)}
@@ -612,20 +694,6 @@ export default function App() {
                         <div className="h-1 w-12 bg-blue-600 rounded-full group-hover:w-full transition-all duration-500"></div>
                       </div>
                     ))}
-                  </div>
-                </div>
-
-                <div className="mt-20 bg-slate-900 rounded-[2.5rem] p-10 relative overflow-hidden text-white">
-                  <h2 className="text-3xl font-black mb-8 italic">THE VAULT <span className="text-blue-400">PDFs</span></h2>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="bg-white/5 p-5 rounded-2xl border border-white/10 flex justify-between items-center hover:border-blue-400 transition-colors group cursor-pointer">
-                      <span className="font-medium text-slate-300">ملخص الشريعة الإسلامية.pdf</span>
-                      <span className="text-blue-400 font-black text-xs opacity-0 group-hover:opacity-100 uppercase tracking-widest transition-opacity">Open</span>
-                    </div>
-                    <div className="bg-white/5 p-5 rounded-2xl border border-white/10 flex justify-between items-center hover:border-blue-400 transition-colors group cursor-pointer">
-                      <span className="font-medium text-slate-300">مقالات الفلسفة المقترحة 2026.pdf</span>
-                      <span className="text-blue-400 font-black text-xs opacity-0 group-hover:opacity-100 uppercase tracking-widest transition-opacity">Open</span>
-                    </div>
                   </div>
                 </div>
 
@@ -649,6 +717,86 @@ export default function App() {
                         <p className="text-slate-500 text-sm leading-relaxed">{tip.desc}</p>
                       </div>
                     ))}
+                  </div>
+                </div>
+              </motion.div>
+            ) : activeSubject === 'vault' ? (
+              <motion.div 
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                className="space-y-8"
+              >
+                <div className="bg-slate-900 rounded-[2.5rem] p-10 relative overflow-hidden text-white shadow-2xl">
+                  <div className="absolute top-0 right-0 w-96 h-96 bg-blue-600/10 rounded-full blur-[100px] -z-1" />
+                  <div className="relative z-10">
+                    <div className="flex items-center gap-4 mb-8">
+                      <div className="w-16 h-16 bg-blue-600 rounded-[2rem] flex items-center justify-center text-white shadow-xl shadow-blue-500/20">
+                        <Lock size={32} />
+                      </div>
+                      <div>
+                        <h1 className="text-4xl font-black italic mb-2 font-arabic">الخزنة <span className="text-blue-400">PDFs</span></h1>
+                        <p className="text-slate-400 font-bold uppercase tracking-[0.3em] text-xs">Exclusivité ScholarStudio DZ 2026</p>
+                      </div>
+                    </div>
+                    
+                    <p className="text-slate-300 text-lg max-w-2xl leading-relaxed mb-12 text-right font-arabic">
+                      مجموعة حصرية من الملفات والملخصات الشاملة (PDF) مصممة بمنهجية احترافية لضمان العلامة الكاملة. جميع الملفات محمية ومؤمنة تماماً.
+                    </p>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      {VAULT_PDFS.map((pdf, idx) => (
+                        <motion.div 
+                          key={idx}
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: idx * 0.1 }}
+                          onClick={() => setViewingPdf(pdf.name)}
+                          className="group bg-white/5 hover:bg-blue-600/20 border border-white/10 hover:border-blue-500/50 p-6 rounded-[2.5rem] transition-all cursor-pointer flex flex-col gap-6 relative overflow-hidden"
+                        >
+                          <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl group-hover:bg-blue-500/20 transition-all" />
+                          <div className="flex justify-between items-start">
+                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-blue-400 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all">
+                              <FileText size={24} />
+                            </div>
+                            <div className="px-3 py-1 bg-white/5 rounded-full text-[10px] uppercase font-black tracking-widest text-slate-400 group-hover:text-blue-400">
+                              {pdf.subject}
+                            </div>
+                          </div>
+                          <div className="text-right">
+                            <h3 className="text-lg font-bold text-white mb-2 group-hover:text-blue-400 transition-colors font-arabic">{pdf.title}</h3>
+                            <p className="text-xs text-slate-500 font-medium tracking-tight font-arabic leading-relaxed h-8 line-clamp-2">{pdf.desc}</p>
+                          </div>
+                          <div className="mt-2 flex items-center justify-between text-blue-400">
+                            <span className="text-[10px] font-black uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-opacity">Access Verified</span>
+                            <ChevronLeft size={16} className="group-hover:-translate-x-1 transition-transform" />
+                          </div>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white p-8 rounded-[2rem] border border-slate-100 selection:bg-blue-100 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-6">
+                      <CheckCircle2 size={24} />
+                    </div>
+                    <h4 className="font-bold text-slate-900 mb-2 font-arabic">محتوى حصري</h4>
+                    <p className="text-slate-500 text-sm leading-relaxed font-arabic">جميع الملخصات.</p>
+                  </div>
+                  <div className="bg-white p-8 rounded-[2rem] border border-slate-100 selection:bg-blue-100 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-6">
+                      <BrainCircuit size={24} />
+                    </div>
+                    <h4 className="font-bold text-slate-900 mb-2 font-arabic">منهجية ذكية</h4>
+                    <p className="text-slate-500 text-sm leading-relaxed font-arabic">نعتمد على الخرائط الذهنية والأسلوب البصري لسهولة الحفظ.</p>
+                  </div>
+                  <div className="bg-white p-8 rounded-[2rem] border border-slate-100 selection:bg-blue-100 flex flex-col items-center text-center">
+                    <div className="w-12 h-12 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mb-6">
+                      <Lock size={24} />
+                    </div>
+                    <h4 className="font-bold text-slate-900 mb-2 font-arabic">تأمين تام</h4>
+                    <p className="text-slate-500 text-sm leading-relaxed font-arabic">الملفات محمية ببصمة المستخدم لمنع التسريب والسرقة.</p>
                   </div>
                 </div>
               </motion.div>
@@ -683,6 +831,167 @@ export default function App() {
           </div>
         </div>
       </main>
+
+      {/* PDF Viewer Modal */}
+      <AnimatePresence>
+        {viewingPdf && (
+          <motion.div 
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-slate-900/90 backdrop-blur-md flex flex-col p-4 sm:p-8"
+          >
+            <div className="max-w-6xl w-full mx-auto flex-1 flex flex-col bg-white rounded-[32px] overflow-hidden shadow-2xl">
+              <div className="p-4 sm:p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white">
+                    <FileText size={20} />
+                  </div>
+                  <div>
+                    <h3 className="font-black text-slate-900 truncate max-w-[200px] sm:max-w-md">{viewingPdf}</h3>
+                    <p className="text-[10px] uppercase tracking-widest font-bold text-slate-400">Secure Document Viewer</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={() => setViewingPdf(null)}
+                  className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-red-500 transition-all shadow-sm"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+              
+              <div 
+                className="flex-1 bg-slate-800 relative overflow-y-auto p-4 sm:p-8 flex flex-col items-center gap-8 no-select"
+                onContextMenu={(e) => e.preventDefault()}
+              >
+                {/* PDF Viewer Core */}
+                <div className="w-full max-w-4xl bg-white rounded-lg shadow-2xl relative min-h-[80vh] flex flex-col items-center p-4 sm:p-8">
+                  <Document
+                    file={`/pdfs/${viewingPdf}`}
+                    onLoadSuccess={onDocumentLoadSuccess}
+                    loading={
+                      <div className="flex flex-col items-center justify-center p-20 text-slate-400">
+                        <div className="w-16 h-16 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-6" />
+                        <div className="text-center">
+                          <p className="font-black uppercase tracking-[0.3em] text-xs mb-2">Cryptage en cours...</p>
+                          <p className="text-[10px] text-slate-500 font-bold uppercase tracking-widest leading-none">Accès sécurisé ScholarStudio</p>
+                        </div>
+                      </div>
+                    }
+                    onLoadError={(error) => {
+                      console.error("PDF Load Error:", error);
+                    }}
+                    error={
+                      <div className="flex flex-col items-center justify-center p-12 text-center bg-white rounded-[2.5rem] border-2 border-dashed border-slate-200 shadow-sm">
+                        <div className="w-20 h-20 bg-blue-50 text-blue-500 rounded-full flex items-center justify-center mb-6 shadow-inner">
+                          <Lock size={40} />
+                        </div>
+                        <h3 className="text-2xl font-black text-slate-900 mb-4 font-arabic">الملف غير متوفر حالياً</h3>
+                        <p className="text-slate-500 text-sm max-w-sm mb-8 leading-relaxed font-arabic text-center">
+                          لعرض هذا الملف الحصري، يرجى التأكد من رفعه إلى المجلد الصحيح في النظام بالاسم التالي:
+                          <span className="font-mono text-blue-600 select-all block mt-3 p-2 bg-blue-50 rounded-lg text-xs break-all">{viewingPdf}</span>
+                        </p>
+                        <div className="text-left w-full max-w-md space-y-4">
+                          <div className="p-6 bg-slate-900 rounded-[2rem] text-white overflow-hidden relative">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-blue-500/10 rounded-full blur-2xl" />
+                            <div className="flex items-center gap-3 mb-4">
+                              <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center">
+                                <Sparkles size={16} />
+                              </div>
+                              <p className="text-xs font-black uppercase tracking-widest text-blue-400">خطوات التفعيل</p>
+                            </div>
+                            <ol className="text-sm font-arabic space-y-3 relative z-10">
+                              <li className="flex gap-3">
+                                <span className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0">1</span>
+                                <span>قم بفتح متصفح الملفات (File Explorer) في المشروع.</span>
+                              </li>
+                              <li className="flex gap-3">
+                                <span className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0">2</span>
+                                <span>انتقل للمسار: <code className="bg-white/10 px-2 py-0.5 rounded text-blue-300 font-mono">public/pdfs/</code></span>
+                              </li>
+                              <li className="flex gap-3">
+                                <span className="w-6 h-6 bg-white/10 rounded-full flex items-center justify-center text-[10px] font-bold shrink-0">3</span>
+                                <span>قم برفع الملف بصيغة <span className="text-blue-400 font-bold">.pdf</span> وتأكد من مطابقة الاسم تماماً.</span>
+                              </li>
+                            </ol>
+                          </div>
+                        </div>
+                      </div>
+                    }
+                  >
+                    <Page 
+                      pageNumber={pageNumber} 
+                      width={Math.min(windowWidth - 64, 800)}
+                      renderTextLayer={false}
+                      renderAnnotationLayer={false}
+                      className="shadow-xl"
+                    />
+                  </Document>
+
+                  {numPages && (
+                    <div className="mt-8 flex flex-col sm:flex-row items-center gap-4 bg-slate-900 text-white px-2 py-2 sm:px-6 sm:py-3 rounded-[2.5rem] shadow-2xl z-10 bottom-8 border border-white/10">
+                      <div className="flex items-center gap-2">
+                        <button 
+                          disabled={pageNumber <= 1}
+                          onClick={() => setPageNumber(prev => Math.max(prev - 1, 1))}
+                          className="p-3 hover:bg-white/10 rounded-2xl disabled:opacity-30 transition-all group"
+                          title="Précédent"
+                        >
+                          <ChevronRight className={`transition-transform group-active:-translate-x-1 ${['french', 'english'].includes(activeSubject) ? 'rotate-180' : ''}`} />
+                        </button>
+                        
+                        <div className="flex items-center gap-2 bg-white/5 px-4 py-2 rounded-xl border border-white/5">
+                          <input 
+                            type="number" 
+                            min={1} 
+                            max={numPages} 
+                            value={pageNumber}
+                            onChange={(e) => jumpToPage(parseInt(e.target.value) || 1)}
+                            className="w-12 bg-transparent text-center font-black text-sm outline-none border-b border-blue-500/50 focus:border-blue-500 transition-colors [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                          />
+                          <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest pt-0.5">SUR {numPages}</span>
+                        </div>
+
+                        <button 
+                          disabled={pageNumber >= numPages}
+                          onClick={() => setPageNumber(prev => Math.min(prev + 1, numPages))}
+                          className="p-3 hover:bg-white/10 rounded-2xl disabled:opacity-30 transition-all group"
+                          title="Suivant"
+                        >
+                          <ChevronLeft className={`transition-transform group-active:translate-x-1 ${['french', 'english'].includes(activeSubject) ? 'rotate-180' : ''}`} />
+                        </button>
+                      </div>
+
+                      <div className="hidden sm:block w-[1px] h-6 bg-white/10 mx-2" />
+
+                      <div className="flex items-center gap-3 px-4 py-2 bg-blue-600/10 border border-blue-500/20 rounded-xl">
+                        <Sparkles size={14} className="text-blue-400" />
+                        <span className="text-[10px] font-black uppercase tracking-widest text-blue-300">Mode Lecture Sécurisé</span>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Anti-Copy Overlay */}
+                  <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden opacity-[0.03] select-none">
+                    <div className="rotate-[-45deg] text-[100px] font-black whitespace-nowrap">
+                      {userMetadata.email} • SECURE CONTENT • {new Date().toLocaleDateString()}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Secure Watermark inside Viewer */}
+                <div className="text-slate-500 text-[10px] font-bold uppercase tracking-widest opacity-30 select-none">
+                  {userMetadata.email} • {userMetadata.id} • Registered to ScholarStudio DZ
+                </div>
+              </div>
+
+              <div className="p-4 bg-slate-50 border-t border-slate-100 flex items-center justify-center">
+                <p className="text-[10px] text-slate-400 font-black uppercase tracking-widest">© 2026 ScholarStudio DZ - Content Protection Protocol Active</p>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
