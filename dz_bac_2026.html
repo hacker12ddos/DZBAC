@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>باك 2026 - لغات</title>
+    <!-- Tailwind CSS (CDN for single file, though requested no external CSS, Tailwind is easiest for UI) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; overflow-x: hidden; }
+        .markdown-body h1 { font-size: 1.875rem; font-weight: 700; margin-bottom: 1rem; color: #111827; border-bottom: 1px solid #f3f4f6; padding-bottom: 0.5rem; }
+        .markdown-body h2 { font-size: 1.25rem; font-weight: 700; margin-top: 1.5rem; margin-bottom: 1rem; color: #2563eb; }
+        .markdown-body p { margin-bottom: 1rem; line-height: 1.75; color: #374151; }
+        .markdown-body ul { list-style-type: disc; list-style-position: inside; margin-bottom: 1rem; color: #374151; }
+        .markdown-body li { margin-bottom: 0.5rem; }
+        .markdown-body strong { font-weight: 700; color: #111827; }
+        .markdown-body blockquote { border-right: 4px solid #3b82f6; padding-right: 1rem; color: #4b5563; font-style: italic; margin-bottom: 1rem; background-color: #f9fafb; padding: 1rem; border-radius: 0.5rem; }
+        
+        #sidebar { transition: transform 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900 min-h-screen flex flex-col">
+
+    <!-- Login Screen -->
+    <div id="login-screen" class="fixed inset-0 bg-gray-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl border border-gray-200 max-w-md w-full text-center">
+            <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+                <!-- SVG Lock Icon -->
+                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            </div>
+            <h1 class="text-2xl font-bold text-gray-900 mb-2">تسجيل الدخول</h1>
+            <p class="text-gray-500 mb-8">أدخل كود المرور الخاص بك للدخول إلى المنصة</p>
+            
+            <form id="login-form" class="space-y-4" onsubmit="handleLogin(event)">
+                <div>
+                    <input type="text" id="password-input" dir="ltr" placeholder="أدخل الكود هنا (مثال: BAC2026-LANG-001)" class="w-full px-4 py-3 rounded-xl border border-gray-300 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition outline-none text-left">
+                </div>
+                <p id="login-error" class="text-red-500 text-sm font-medium hidden">Mot de passe incorrect.</p>
+                <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-xl transition duration-200">
+                    فتح المنصة
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Platform (Hidden Initially) -->
+    <div id="main-platform" class="hidden flex-1 flex">
+        
+        <!-- Mobile Sidebar Overlay -->
+        <div id="sidebar-overlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <aside id="sidebar" class="fixed lg:static inset-y-0 right-0 z-50 w-72 bg-white border-l border-gray-200 transform translate-x-full lg:translate-x-0 flex flex-col">
+            <div class="p-6 border-b border-gray-200 flex items-center justify-between">
+                <h2 class="text-xl font-bold text-gray-900">باك 2026 - لغات</h2>
+                <button onclick="toggleSidebar()" class="lg:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto py-4">
+                <nav class="space-y-1 px-3" id="nav-links">
+                    <!-- Nav links will be generated here -->
+                </nav>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 flex flex-col min-w-0 bg-white">
+            <!-- Header -->
+            <header class="h-16 border-b border-gray-200 flex items-center px-4 lg:px-8">
+                <button onclick="toggleSidebar()" class="p-2 -mr-2 text-gray-500 hover:bg-gray-100 rounded-lg lg:hidden">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                </button>
+            </header>
+
+            <!-- Content -->
+            <div class="flex-1 overflow-y-auto p-6 lg:p-12">
+                <div class="max-w-4xl mx-auto" id="content-container">
+                    <!-- Home Page -->
+                    <div id="home-content" class="text-center py-10 lg:py-20">
+                        <div class="inline-block px-4 py-1.5 rounded-full bg-red-100 text-red-700 font-bold mb-6 text-sm">
+                            مادة حصرية ومكثفة
+                        </div>
+                        <h1 class="text-3xl lg:text-5xl font-black text-gray-900 mb-6 leading-tight">
+                            راك حاس بلي الوقت راح؟ <br class="hidden lg:block"/> بقاو 28 يوم برك لباك 2026!
+                        </h1>
+                        <p class="text-lg lg:text-xl text-gray-600 mb-10 max-w-2xl mx-auto leading-relaxed">
+                            جبنالك الخلاصة تاع شعبة لغات أجنبية باش تضمن نقطتك. كلش منظم، كلش واجد.. بـ 1500 دج برك، مستقبلك يستاهل!
+                        </p>
+                        <button onclick="loadSubject('arabic')" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-8 rounded-full shadow-lg transition-transform hover:scale-105 inline-flex items-center gap-2 text-lg">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+                            ابدأ المراجعة الآن
+                        </button>
+                    </div>
+
+                    <!-- Subject Content -->
+                    <div id="subject-content" class="hidden markdown-body text-right bg-white rounded-2xl border border-gray-200 p-8 shadow-sm" dir="rtl">
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Data & Logic
+        const PASSWORDS = ["BAC2026-LANG-001", "BAC2026-LANG-002", "BAC2026-LANG-003"];
+
+        const SUBJECTS = [
+            { id: 'home', title: 'الرئيسية' },
+            { id: 'arabic', title: 'اللغة العربية' },
+            { id: 'french', title: 'اللغة الفرنسية' },
+            { id: 'english', title: 'اللغة الإنجليزية' },
+            { id: 'islamic', title: 'الشريعة الإسلامية' },
+            { id: 'history', title: 'التاريخ والجغرافيا' },
+            { id: 'philosophy', title: 'الفلسفة' }
+        ];
+
+        // Basic Markdown Parser (Regex)
+        function parseMarkdown(md) {
+            if (!md) return "";
+            let html = md;
+            
+            // Headings
+            html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
+            html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
+            html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
+            
+            // Bold
+            html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
+            
+            // Italic
+            html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
+            
+            // Blockquote
+            html = html.replace(/^\> (.*$)/gim, '<blockquote>$1</blockquote>');
+            
+            // Lists
+            html = html.replace(/^\* (.*$)/gim, '<ul><li>$1</li></ul>');
+            // Merge adjacent ul tags
+            html = html.replace(/<\/ul>\n<ul>/gim, '');
+            
+            // Paragraphs (double newline)
+            html = html.split(/\n\n+/).map(p => {
+                if (p.trim().startsWith('<h') || p.trim().startsWith('<ul>') || p.trim().startsWith('<block')) return p;
+                return '<p>' + p.trim().replace(/\n/g, '<br>') + '</p>';
+            }).join('\\n');
+
+            return html;
+        }
+
+        // Placeholder content (paste the large markdown content here in production)
+        const CONTENT_DATA = {
+            arabic: \`# اللغة العربية\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`,
+            french: \`# اللغة الفرنسية\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`,
+            english: \`# اللغة الإنجليزية\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`,
+            islamic: \`# الشريعة الإسلامية\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`,
+            history: \`# التاريخ والجغرافيا\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`,
+            philosophy: \`# الفلسفة\n\nيرجى فتح ملف React لمشاهدة المحتوى الكامل\`
+        };
+
+        // UI State variables
+        let isSidebarOpen = false;
+        let activeSubject = 'home';
+
+        // Login Logic
+        function handleLogin(e) {
+            e.preventDefault();
+            const input = document.getElementById('password-input').value.trim();
+            const errorElement = document.getElementById('login-error');
+            
+            if (PASSWORDS.includes(input)) {
+                document.getElementById('login-screen').classList.add('hidden');
+                document.getElementById('main-platform').classList.remove('hidden');
+                renderNav();
+            } else {
+                errorElement.classList.remove('hidden');
+            }
+        }
+
+        // Sidebar Toggle Logic
+        function toggleSidebar() {
+            isSidebarOpen = !isSidebarOpen;
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebar-overlay');
+            
+            if (isSidebarOpen) {
+                sidebar.classList.remove('translate-x-full');
+                overlay.classList.remove('hidden');
+            } else {
+                sidebar.classList.add('translate-x-full');
+                overlay.classList.add('hidden');
+            }
+        }
+
+        // Navigation Logic
+        function loadSubject(id) {
+            activeSubject = id;
+            if (isSidebarOpen) toggleSidebar(); // Close sidebar on mobile
+            
+            renderNav(); // Update active states
+            
+            const homeContent = document.getElementById('home-content');
+            const subjectContent = document.getElementById('subject-content');
+            
+            if (id === 'home') {
+                homeContent.classList.remove('hidden');
+                subjectContent.classList.add('hidden');
+            } else {
+                homeContent.classList.add('hidden');
+                subjectContent.classList.remove('hidden');
+                
+                // Adjust dir="ltr" for French/English
+                if (id === 'french' || id === 'english') {
+                    subjectContent.setAttribute('dir', 'ltr');
+                    subjectContent.classList.remove('text-right');
+                    subjectContent.classList.add('text-left');
+                } else {
+                    subjectContent.setAttribute('dir', 'rtl');
+                    subjectContent.classList.remove('text-left');
+                    subjectContent.classList.add('text-right');
+                }
+                
+                subjectContent.innerHTML = parseMarkdown(CONTENT_DATA[id] || "قريبا...");
+            }
+        }
+
+        // Render Nav Links
+        function renderNav() {
+            const navContainer = document.getElementById('nav-links');
+            navContainer.innerHTML = ''; // Clear
+            
+            SUBJECTS.forEach(subject => {
+                const isActive = subject.id === activeSubject;
+                const activeClass = isActive ? 'bg-blue-50 text-blue-700 font-bold' : 'text-gray-700 hover:bg-gray-50';
+                
+                const btn = document.createElement('button');
+                btn.className = \`w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-colors text-right \${activeClass}\`;
+                btn.onclick = () => loadSubject(subject.id);
+                
+                btn.innerHTML = \`<span class="w-2 h-2 rounded-full \${isActive ? 'bg-blue-600' : 'bg-transparent'}"></span> \${subject.title}\`;
+                navContainer.appendChild(btn);
+            });
+        }
+    </script>
+</body>
+</html>

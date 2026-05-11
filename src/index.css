@@ -1,0 +1,87 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@400;700&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Cairo", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "Cairo", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+@layer base {
+  :root {
+    --brand-blue: #2563eb;
+    --brand-dark: #0f172a;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Prevent double-tap zoom while keeping accessibility */
+    touch-action: manipulation;
+    /* Modern viewport height */
+    height: 100dvh;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  body {
+    @apply font-sans antialiased text-slate-900 bg-[#fafafa];
+    /* TIER 1 SECURITY: Global Anti-Copy */
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    overflow-x: hidden;
+    min-height: 100dvh;
+  }
+
+  /* Fluid Typography */
+  h1 { font-size: clamp(2.25rem, 6vw + 1rem, 5rem); }
+  h2 { font-size: clamp(1.75rem, 4vw + 1rem, 3rem); }
+  h3 { font-size: clamp(1.25rem, 2vw + 1rem, 2rem); }
+  p { font-size: clamp(1rem, 0.5vw + 1rem, 1.25rem); }
+}
+
+/* TIER 2 SECURITY: Forensic Watermark Layout */
+.watermark-container {
+  @apply fixed inset-0 pointer-events-none z-[100] opacity-[0.03] overflow-hidden select-none;
+}
+
+.watermark-text {
+  @apply absolute font-mono text-[10px] font-bold whitespace-nowrap rotate-[-25deg];
+  animation: float 20s linear infinite;
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0) rotate(-25deg); }
+  50% { transform: translate(20px, 20px) rotate(-25deg); }
+  100% { transform: translate(0, 0) rotate(-25deg); }
+}
+
+/* GPU Acceleration for smooth UI */
+.smooth-gpu {
+  transform: translateZ(0);
+  will-change: transform, opacity;
+}
+
+.prose {
+  @apply font-arabic leading-[1.8];
+}
+
+#content-area {
+  background-image: radial-gradient(circle at 2px 2px, #e2e8f0 1px, transparent 0);
+  background-size: 40px 40px;
+}
+
+#content-area.bg-white {
+  background-image: none;
+}
+
+/* Skeleton Loader */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton {
+  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
